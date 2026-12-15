@@ -68,6 +68,23 @@ h1{font-size:15px;letter-spacing:.3em;text-align:center;margin:12px 0 0;font-wei
 #app:not(.thin) .slot .row button:nth-child(n+3){display:none}
 .thin .slot .row button:nth-child(-n+2){display:none}
 #serial{position:absolute;top:8px;right:8px;font:inherit;font-size:12px;padding:4px 10px;border:1px solid var(--sub);background:var(--card);color:var(--ink);border-radius:6px;cursor:pointer;z-index:11}
+.bubble.cmt.a,.bubble.cmt.b{background:#fff;color:#111;border:1px solid #e4e4e4;border-radius:16px;padding:.6em .75em;aspect-ratio:auto;display:block;text-align:left;line-height:1.35;word-break:break-word;max-width:none;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.bubble.cmt.a{background:#fff6f2;border-color:#f3d6cc}
+.bubble.cmt.b{background:#1c1c1e;color:#f2f2f2;border-color:#000}
+.bubble.cmt.b .cm-av{background:#5a5a5e}
+.bubble.cmt.b .cm-av::before,.bubble.cmt.b .cm-av::after{background:#2a2a2c}
+.bubble.cmt.b .cm-h u,.bubble.cmt.b .cm-f{color:#9a9a9f}
+.cm-h{display:flex;align-items:center;gap:.45em;font-size:.82em;margin-bottom:.4em}
+.cm-av{width:1.9em;height:1.9em;border-radius:50%;background:#c9c9c9;position:relative;overflow:hidden;flex:none}
+.cm-av::before{content:"";position:absolute;left:50%;top:16%;width:42%;height:42%;margin-left:-21%;border-radius:50%;background:#f4f4f4}
+.cm-av::after{content:"";position:absolute;left:50%;top:62%;width:80%;height:70%;margin-left:-40%;border-radius:50%;background:#f4f4f4}
+.cm-h b{font-weight:600;font-style:normal}
+.cm-h u{text-decoration:none;color:#9a9a9a;margin-left:auto;font-style:normal;white-space:nowrap}
+.cm-f{display:flex;gap:1.1em;align-items:center;margin-top:.55em;color:#777;font-size:.82em}
+.cm-f svg{width:1.15em;height:1.15em;vertical-align:-.2em;margin-right:.3em}
+#photo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:74%;height:98%;box-sizing:border-box;border:12px solid #fff;border-bottom-width:42px;background:linear-gradient(160deg,#fbe4ea,#f6efe6);box-shadow:0 4px 18px rgba(0,0,0,.25)}
+.thin #photo{background:linear-gradient(160deg,#dfe8f6,#f1f1ee)}
+#doll{height:88%!important}
 </style>
 </head>
 <body>
@@ -434,6 +451,30 @@ setBase=function(){
   $("base").style.backgroundImage=`url(${bodyType===1?(state.head?N4_BTH:N2_BT):N_BF})`;
 };
 setBase();
+
+// ===== Threads 風格匿名留言 + 照片框 =====
+const photo=document.createElement("div");photo.id="photo";stage.prepend(photo);
+const NM=["user","anon","hi","mei","no_name","xx","just","lin","a"];
+const HEART='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>';
+const CMT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5z"/></svg>';
+spawn=function(slot,[text,side],vi=0){
+  const n=Object.values(state).filter(x=>x&&x.voice.toLowerCase()===side).length||1;
+  const f=[0,.85,1,1.2][n];
+  const el=document.createElement("div");
+  el.className="bubble cmt "+side;el.dataset.slot=slot;
+  const nm=NM[Math.floor(Math.random()*NM.length)]+"_"+(1000+Math.floor(Math.random()*9000));
+  const tm=Math.random()<.6?(1+Math.floor(Math.random()*58))+"分鐘":(1+Math.floor(Math.random()*20))+"小時";
+  const lk=side==="a"?20+Math.floor(Math.random()*900):2+Math.floor(Math.random()*120);
+  el.innerHTML='<div class="cm-h"><i class="cm-av"></i><b></b><u></u></div><div class="cm-t"></div><div class="cm-f"><div>'+HEART+'<span></span></div><div>'+CMT+'<span></span></div></div>';
+  el.querySelector("b").textContent=nm;el.querySelector("u").textContent=tm;
+  el.querySelector(".cm-t").textContent=text;
+  const sp=el.querySelectorAll(".cm-f span");sp[0].textContent=lk;sp[1].textContent=Math.floor(Math.random()*9);
+  sp.forEach(s=>{s.style.display="inline";s.style.width="auto";});
+  const wd=34*f;el.style.width=wd+"%";el.style.fontSize=(12*f)+"px";
+  el.style.left=(side==="a"?2+Math.random()*8:Math.max(2,98-wd-Math.random()*8))+"%";
+  el.style.top=(8+Math.random()*72)+"%";
+  stage.appendChild(el);setTimeout(()=>el.remove(),4000);
+};
 </script>
 </body>
 </html>
